@@ -32,6 +32,7 @@ export const DEFAULT_CONFIG: HarnessConfig = {
   toolOutput: { maxChars: 20_000 },
   compaction: { enabled: true, maxMessages: 24, keepRecent: 8 },
   retry: { ...DEFAULT_RETRY },
+  profiles: {},
   permission: { rules: [] },
 };
 
@@ -116,6 +117,15 @@ export function loadConfig(options: LoadOptions = {}): HarnessConfig {
 }
 
 export function redactConfig(config: HarnessConfig): RedactedConfig {
+  const profiles = Object.fromEntries(
+    Object.entries(config.profiles.profiles ?? {}).map(([id, profile]) => [id, {
+      name: profile.name,
+      baseUrl: profile.baseUrl,
+      model: profile.model,
+      capabilities: profile.capabilities,
+      apiKeyConfigured: profile.apiKey.length > 0,
+    }]),
+  );
   return {
     provider: {
       baseUrl: config.provider.baseUrl,
@@ -125,6 +135,7 @@ export function redactConfig(config: HarnessConfig): RedactedConfig {
     agent: config.agent,
     toolOutput: config.toolOutput,
     retry: config.retry,
+    profiles,
     permission: { ruleCount: config.permission.rules.length },
   };
 }

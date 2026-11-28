@@ -73,6 +73,7 @@ function config(model = "mock-model"): HarnessConfig {
     toolOutput: { maxChars: 20_000 },
     compaction: { enabled: false, maxMessages: 24, keepRecent: 8 },
     retry: { maxRetries: 0, baseDelayMs: 1, maxDelayMs: 1 },
+    profiles: {},
     permission: { rules: [] },
   };
 }

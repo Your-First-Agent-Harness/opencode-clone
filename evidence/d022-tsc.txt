@@ -1,0 +1,3 @@
+# D022 验收:bunx tsc --noEmit
+# UTC 2026-11-28T12:33:48Z
+tsc: 0

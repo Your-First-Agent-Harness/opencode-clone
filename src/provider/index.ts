@@ -10,6 +10,15 @@ export {
   type RetryOptions,
 } from "./retry";
 export { ChatStreamParser, iterSseData } from "./sse";
+export {
+  listProfiles,
+  resolveProfile,
+  ProfileError,
+  type ProfileConfig,
+  type ProfileMap,
+  type ProviderProfile,
+  type ResolvedProfile,
+} from "./profiles";
 export type {
   ChatChunk,
   ChatMessage,

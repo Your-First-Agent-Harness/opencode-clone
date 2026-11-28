@@ -17,3 +17,4 @@ export type {
   RedactedConfig,
   ToolOutputConfig,
 } from "./types";
+export type { ProfileConfig } from "../provider/profiles";

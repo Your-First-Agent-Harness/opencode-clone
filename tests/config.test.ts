@@ -28,6 +28,7 @@ describe("loadConfig layering", () => {
     expect(cfg.toolOutput.maxChars).toBe(20_000);
     expect(cfg.provider.apiKey).toBe("");
     expect(cfg.permission.rules).toEqual([]);
+    expect(cfg.profiles).toEqual({});
   });
 
   test("project file overrides defaults", async () => {
@@ -120,6 +121,7 @@ describe("redactConfig", () => {
     expect(JSON.stringify(redacted)).not.toContain("sk-secret-value");
     expect(redacted.provider.apiKeyConfigured).toBe(true);
     expect(redacted.permission.ruleCount).toBe(0);
+    expect(redacted.profiles).toEqual({});
   });
 });
 
