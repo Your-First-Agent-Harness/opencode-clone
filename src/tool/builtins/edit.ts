@@ -5,8 +5,8 @@
  */
 
 import fs from "node:fs/promises";
-import path from "node:path";
 import { resolveWithin } from "../paths";
+import { atomicWrite } from "../../util/fs";
 import type { ToolDefinition } from "../types";
 
 function countOccurrences(haystack: string, needle: string): number {
@@ -78,16 +78,3 @@ export const editTool: ToolDefinition = {
     };
   },
 };
-
-/** 同目录临时文件 + rename:读者要么看到旧文件要么看到新文件,不会读到半写状态 */
-async function atomicWrite(target: string, content: string): Promise<void> {
-  const directory = path.dirname(target);
-  const temp = path.join(directory, `.${path.basename(target)}.${process.pid}.tmp`);
-  try {
-    await fs.writeFile(temp, content, "utf8");
-    await fs.rename(temp, target);
-  } catch (error) {
-    await fs.rm(temp, { force: true });
-    throw error;
-  }
-}

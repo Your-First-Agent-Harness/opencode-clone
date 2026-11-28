@@ -23,8 +23,13 @@
 - 落盘信封 `Envelope { schemaVersion: 1, message }`,反序列化逐项校验,坏帧/未知类型/版本不符抛 MessageValidationError
 - 与上游差异:不引 zod/effect,手写判别联合校验(零运行时依赖,错误消息自带字段上下文)
 
-### 待实现(D11 持久化)
-- 会话目录布局、message/*.json 原子写、resume 与 fork
+### D11 已实现:文件会话存储(`src/session/store.ts`)
+- 布局:`<cwd>/.harness-ts/sessions/<id>/{meta.json, messages.jsonl}`
+- meta.json:id/cwd/model/时间戳/messageCount,pretty JSON 原子写;messages.jsonl:每行一个 D4 版本化信封,追加写
+- jsonl 选型理由:追加写对崩溃友好,单条损坏可按行号定位(`SessionCorruptionError` 带文件路径与行号),不毁全量
+- 新进程用同一根目录新建 SessionStore 即可 resume,测试用双实例验证 round-trip
+- 原子写提取到 `src/util/fs.ts`,D7 edit 工具改为复用,消除重复实现
+- 待 D23 加固:fsync 语义、残留 .tmp 清理、fork 语义
 
 ## 3. 数据流
 
