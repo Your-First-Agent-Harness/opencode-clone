@@ -11,4 +11,5 @@
 - [x] 429/5xx retry、Retry-After、debug trace 与密钥脱敏
 - [x] 多 provider profile 与 CLI `--profile`
 - [x] README、ADR、研究总览与净室台账
+- [x] D030 发布复盘与 v0.1.0 tag
 - [ ] 生产级 OAuth、插件市场、LSP、SQL、多租户隔离（明确不在 MVP）
