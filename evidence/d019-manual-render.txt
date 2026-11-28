@@ -1,0 +1,35 @@
+===== 非 TTY 模式 =====
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -1,2 +1,2 @@
+-const version = "0.0.1";
++const version = "0.1.0";
+ const debug = false;
+▶ edit({"filePath":"src/app.ts","oldString":"const version = \"0.0.1\";\nconst debug = …)
+✓ edit
+▶ bash({"command":"bun test"})
+✗ bash: command exited with code 1
+已完成修改,但测试有 1 个失败。
+
+===== TTY 模式(原始转义,^[ 代表 ESC,\r 代表回车)===
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -1,2 +1,2 @@
+-const version = "0.0.1";
++const version = "0.1.0";
+ const debug = false;
+\r
+^[[2K⠋ edit\r
+\r
+^[[2K✓ edit
+\r
+^[[2K⠋ bash\r
+\r
+^[[2K⠙ bash\r
+\r
+^[[2K⠹ bash\r
+\r
+^[[2K⠸ bash\r
+\r
+^[[2K✗ bash: command exited with code 1
+已完成修改,但测试有 1 个失败。

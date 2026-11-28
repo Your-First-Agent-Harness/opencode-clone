@@ -1,7 +1,7 @@
 import path from "node:path";
 import { runAgentLoop } from "./agent";
 import { parseArgs } from "./cli/parse-args";
-import { createConsoleRenderer } from "./cli/render";
+import { createCliEventRenderer } from "./cli/tui";
 import { runRepl } from "./cli/repl";
 import { loadConfig, redactConfig } from "./config";
 import { createCliPrompter, fixedPrompter, PermissionPolicy } from "./permission";
@@ -41,6 +41,7 @@ async function runAgent(prompt: string, autoApprove: boolean): Promise<number> {
   const controller = new AbortController();
   const onSigint = (): void => controller.abort();
   process.on("SIGINT", onSigint);
+  const renderer = createCliEventRenderer(process.stdout);
 
   try {
     const result = await runAgentLoop({
@@ -52,7 +53,7 @@ async function runAgent(prompt: string, autoApprove: boolean): Promise<number> {
       maxChars: config.toolOutput.maxChars,
       maxSteps: config.agent.maxSteps,
       signal: controller.signal,
-      onEvent: createConsoleRenderer(process.stdout),
+      onEvent: renderer.onEvent,
     });
     process.stdout.write(`\n[stop: ${result.stopReason}]\n`);
     return result.stopReason === "cancelled" || result.stopReason === "finished" ? 0 : 2;
@@ -60,6 +61,7 @@ async function runAgent(prompt: string, autoApprove: boolean): Promise<number> {
     reportNetworkError(error);
     return 1;
   } finally {
+    renderer.dispose();
     process.removeListener("SIGINT", onSigint);
   }
 }
@@ -68,13 +70,14 @@ async function runAgent(prompt: string, autoApprove: boolean): Promise<number> {
 async function runSession(mode: "new" | "resume", sessionId?: string): Promise<number> {
   const config = loadConfig();
   const store = defaultStore();
+  const renderer = createCliEventRenderer(process.stdout);
   const app = new SessionApp({
     config,
     registry: buildRegistry(),
     store,
     policy: buildPolicy(false),
     cwd: process.cwd(),
-    onEvent: createConsoleRenderer(process.stdout),
+    onEvent: renderer.onEvent,
   });
 
   try {
@@ -90,6 +93,8 @@ async function runSession(mode: "new" | "resume", sessionId?: string): Promise<n
   } catch (error) {
     reportNetworkError(error);
     return 1;
+  } finally {
+    renderer.dispose();
   }
 }
 

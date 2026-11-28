@@ -1,0 +1,218 @@
+# D019 验收:bun test(全量)
+# UTC 2026-11-28T11:53:13Z
+bun test v1.1.18 (5a0b9352)
+
+tests/bash-hardening.test.ts:
+(pass) process group cleanup > timeout kills the background grandchild via the shell trap [1749.07ms]
+(pass) process group cleanup > cancellation also reaps the whole process group [450.98ms]
+(pass) cwd isolation > cd inside one command cannot escape into later invocations [8.38ms]
+(pass) failure matrix > command not found reports exit 127 with stderr [4.46ms]
+(pass) failure matrix > stderr output with exit 0 is still a successful result [3.88ms]
+(pass) failure matrix > pipeline failure surfaces the non-zero code [6.54ms]
+
+tests/provider.test.ts:
+(pass) streamChat text stream > parses text deltas and done over a normal response [1.73ms]
+(pass) streamChat text stream > reassembles frames split across tiny network chunks [0.71ms]
+(pass) streamChat text stream > sends correct URL, auth header and streaming body [0.34ms]
+(pass) streamChat tool calls > accumulates fragmented tool arguments into complete JSON [0.29ms]
+(pass) streamChat errors > wraps non-2xx responses in ProviderError with status [0.18ms]
+(pass) streamChat errors > omits authorization header when no api key [0.14ms]
+(pass) ChatStreamParser resilience > skips malformed frames instead of killing the stream [0.06ms]
+(pass) ChatStreamParser resilience > iterSseData ignores comment and non-data lines [0.09ms]
+
+tests/mcp.test.ts:
+(pass) McpClient with fake transport > initialize sends handshake then initialized notification [0.24ms]
+(pass) McpClient with fake transport > request ids are monotonically increasing [0.10ms]
+(pass) McpClient with fake transport > tool calls before initialize are rejected [0.06ms]
+(pass) McpClient with fake transport > JSON-RPC error responses become McpClientError with code [0.08ms]
+(pass) StdioTransport with real subprocess > full handshake, tool listing and tool call over stdio [21.73ms]
+(pass) StdioTransport with real subprocess > server-side tool error is surfaced via isError without throwing [21.68ms]
+(pass) StdioTransport with real subprocess > request timeout rejects instead of hanging [202.22ms]
+
+tests/builtins.test.ts:
+(pass) read tool > reads a file by relative path [1.85ms]
+(pass) read tool > reads nested relative paths [0.53ms]
+(pass) read tool > missing file returns structured failure [0.24ms]
+(pass) read tool > directory path is rejected with a clear error [0.32ms]
+(pass) bash tool > runs a command and captures stdout with exit code [5.33ms]
+(pass) bash tool > runs inside the given cwd [4.71ms]
+(pass) bash tool > non-zero exit is a failed result but keeps the output [5.32ms]
+(pass) bash tool > captures stderr separately [4.53ms]
+(pass) bash tool > timeout kills the process and reports the limit [228.60ms]
+(pass) bash tool > clamps absurd timeout values into the allowed range [5.07ms]
+(pass) builtin tools through the registry > both tools register and the registry truncates long output [5.48ms]
+
+tests/tui.test.ts:
+(pass) non-TTY renderer (deterministic) > tool start and success render static marker lines [1.12ms]
+(pass) non-TTY renderer (deterministic) > failed tool ends with an error line [0.04ms]
+(pass) non-TTY renderer (deterministic) > edit start prints a unified diff preview before the status line [0.28ms]
+(pass) non-TTY renderer (deterministic) > text deltas stream through verbatim [0.12ms]
+(pass) non-TTY renderer (deterministic) > malformed edit arguments do not break rendering [0.02ms]
+(pass) TTY renderer (spinner) > animates a redraw line on timer ticks and clears it on tool end [0.12ms]
+(pass) TTY renderer (spinner) > shows concurrent in-flight count and keeps spinning until all finish [0.05ms]
+(pass) TTY renderer (spinner) > text delta erases the spinner line before streaming model text [0.06ms]
+(pass) TTY renderer (spinner) > dispose stops the interval [0.04ms]
+(pass) createCliEventRenderer factory > non-TTY stream falls back to the static console renderer [0.02ms]
+(pass) createCliEventRenderer factory > TTY stream selects the animated renderer [0.07ms]
+
+tests/prompt.test.ts:
+(pass) buildSystemPrompt > includes environment facts and every tool name with description [0.07ms]
+(pass) buildSystemPrompt > omits git line when branch is unavailable [0.02ms]
+(pass) buildSystemPrompt > has a conversational fallback when no tools are registered
+(pass) buildSystemPrompt > is deterministic for identical inputs [0.02ms]
+(pass) collectEnvironment > uses the injected git runner and fixed clock [0.09ms]
+(pass) collectEnvironment > a failing git runner yields no branch instead of throwing [0.05ms]
+(pass) SessionApp system prompt integration > the first provider request carries a system prompt naming the tools [18.93ms]
+
+tests/smoke.test.ts:
+(pass) parse-args > defaults to hello command [0.65ms]
+(pass) parse-args > parses positional args and string flags [0.03ms]
+(pass) parse-args > parses boolean flags and inline --flag=value [0.02ms]
+(pass) parse-args > value flag without a value throws
+
+tests/tool.test.ts:
+(pass) registry bookkeeping > register / has / get / list [0.05ms]
+(pass) registry bookkeeping > duplicate registration is rejected [0.12ms]
+(pass) registry bookkeeping > get on unknown tool throws [0.04ms]
+(pass) toOpenAiTool schema > maps params to JSON Schema with required list and enum [0.08ms]
+(pass) toOpenAiTool schema > registry.definitions returns specs for every tool [0.03ms]
+(pass) execute happy path > runs the tool and passes validated input [0.09ms]
+(pass) execute happy path > optional params may be omitted [0.01ms]
+(pass) execute happy path > truncates oversized output [0.10ms]
+(pass) execute error containment > unknown tool returns ok:false instead of throwing [0.03ms]
+(pass) execute error containment > non-object arguments are rejected [0.03ms]
+(pass) execute error containment > missing required parameter [0.02ms]
+(pass) execute error containment > wrong type and enum violations [0.03ms]
+(pass) execute error containment > unknown parameters are rejected [0.05ms]
+(pass) execute error containment > thrown tool error is captured as a failed result [0.09ms]
+
+tests/message.test.ts:
+(pass) message factories > user message carries a text part and timestamp [0.07ms]
+(pass) message factories > assistant message records model identity and gets unique ids [0.02ms]
+(pass) tool part state machine > allows pending -> running -> completed with patches [0.02ms]
+(pass) tool part state machine > allows pending -> error and rejects transitions from terminal states [0.08ms]
+(pass) serialization round-trip > preserves every field including tool output and envelope version [0.12ms]
+(pass) deserialization validation > rejects malformed JSON
+(pass) deserialization validation > rejects unsupported schema version [0.02ms]
+(pass) deserialization validation > rejects unknown part types and malformed tool parts [0.02ms]
+(pass) deserialization validation > rejects missing required fields
+
+tests/diff.test.ts:
+(pass) lineDiff > pure insertion keeps new lines as add ops
+(pass) lineDiff > pure deletion marks removed lines
+(pass) lineDiff > replacement emits remove then add with surrounding context
+(pass) lineDiff > trailing newline does not produce a phantom empty line [0.01ms]
+(pass) lineDiff > identical inputs contain no change ops [0.02ms]
+(pass) buildHunk > trims distant context and counts old/new sides correctly
+(pass) buildHunk > single-line counts omit the count field (git 风格)
+(pass) buildHunk > no changes yields an empty hunk
+(pass) renderUnifiedDiff > includes file headers, hunk header and prefixed lines
+
+tests/agent-events.test.ts:
+(pass) agent events > emits step, text-delta, tool-start and tool-end in order [0.36ms]
+(pass) cancellation > pre-aborted signal makes the chat throw AbortError and resolves as cancelled [0.11ms]
+(pass) cancellation > abort between tool calls stops before the next tool runs [0.12ms]
+(pass) console renderer > renders text inline and tool calls as status lines [0.05ms]
+(pass) console renderer > renders failed tool with its error message [0.01ms]
+(pass) console renderer > long argument previews are truncated
+
+tests/compaction.test.ts:
+(pass) shouldCompact > triggers at threshold and stays quiet below it [0.13ms]
+(pass) shouldCompact > disabled config never compacts [0.04ms]
+(pass) compactMessages > keeps leading system and the most recent messages [0.15ms]
+(pass) compactMessages > summary carries counts and earliest user requests [0.05ms]
+(pass) compactMessages > is idempotent: compacted output no longer crosses the threshold [0.03ms]
+(pass) compactMessages > returns input unchanged when compaction is not due
+(pass) token estimate > counts content and tool call arguments [0.04ms]
+(pass) loop integration > long history is compacted before the provider request [0.20ms]
+
+tests/edit.test.ts:
+(pass) edit tool > replaces a unique string and persists the file [1.03ms]
+(pass) edit tool > supports multi-line oldString [0.77ms]
+(pass) edit tool > zero matches fails with a re-read hint [0.34ms]
+(pass) edit tool > multiple matches fail and leave the file untouched [0.36ms]
+(pass) edit tool > identical old and new string is rejected [0.23ms]
+(pass) edit tool > missing file is a structured failure [0.13ms]
+(pass) edit tool > works through the registry with parameter validation [0.54ms]
+
+tests/agent-loop.test.ts:
+(pass) runAgentLoop > single text turn finishes without invoking tools [0.20ms]
+(pass) runAgentLoop > tool call is executed and its result is fed back before the final answer [0.20ms]
+(pass) runAgentLoop > tool definitions are passed on every request [0.10ms]
+(pass) runAgentLoop > system prompt is injected as the first message [0.02ms]
+(pass) runAgentLoop > loop stops with max-steps when the model keeps calling tools [0.14ms]
+(pass) runAgentLoop > malformed tool arguments become a tool error message, not a crash [0.08ms]
+(pass) runAgentLoop > a failed tool result is fed back and the loop continues [0.13ms]
+
+tests/repl-app.test.ts:
+(pass) runRepl > runs one turn per input line and exits on /exit [2.97ms]
+(pass) runRepl > EOF ends the loop and empty lines are ignored [0.23ms]
+(pass) runRepl > /quit is also accepted [0.16ms]
+(pass) SessionApp end-to-end > new session persists user and assistant messages to disk [2.25ms]
+(pass) SessionApp end-to-end > tool calls are persisted as completed tool parts [2.08ms]
+(pass) SessionApp end-to-end > resume restores history as wire context for the next turn [2.28ms]
+(pass) SessionApp end-to-end > resume of unknown session throws [0.21ms]
+(pass) messagesToWire > rebuilds tool call and tool result pairs from persisted messages [1.42ms]
+
+tests/agent-permission.test.ts:
+(pass) agent loop permission切面 > deny verdict skips tool execution and feeds the refusal back [0.28ms]
+(pass) agent loop permission切面 > allow verdict executes the tool normally [0.12ms]
+(pass) agent loop permission切面 > ask is resolved by the prompter and a denial still blocks execution [0.08ms]
+(pass) agent loop permission切面 > without a policy the loop keeps the legacy all-allow behavior [0.07ms]
+
+tests/mcp-adapter.test.ts:
+(pass) mcpToolToDefinition > registers as passthrough and forwards arguments untouched [0.17ms]
+(pass) mcpToolToDefinition > isError result maps to a failed ToolResult
+(pass) registerMcpTools > registers every advertised tool and reports the count [0.11ms]
+(pass) registerMcpTools > duplicate tool names still raise the registry uniqueness error [0.06ms]
+(pass) agent loop with MCP tools > model tool call reaches the MCP client and the result is fed back [0.18ms]
+(pass) real subprocess MCP server through the registry > spawn, handshake, register and call the echo tool end-to-end [20.87ms]
+
+tests/permission.test.ts:
+(pass) glob matching > star stays within a path segment [0.04ms]
+(pass) glob matching > double star crosses directories [0.15ms]
+(pass) glob matching > question mark matches one character [0.01ms]
+(pass) glob matching > regex metacharacters are treated literally [0.03ms]
+(pass) PermissionPolicy tool and pattern matching > plain tool rule matches every call of that tool [0.01ms]
+(pass) PermissionPolicy tool and pattern matching > wildcard tool rule with pattern [0.07ms]
+(pass) PermissionPolicy tool and pattern matching > bash pattern matches the command string via glob [0.12ms]
+(pass) PermissionPolicy tool and pattern matching > file pattern is resolved against cwd [0.04ms]
+(pass) PermissionPolicy tool and pattern matching > first matching rule wins, so specific rules come first [0.05ms]
+(pass) PermissionPolicy tool and pattern matching > pattern rule does not match tools without the expected input field
+(pass) default decisions and ask > default allow and deny do not invoke a prompter
+(pass) default decisions and ask > ask rule resolves through the prompter
+(pass) default decisions and ask > default ask without a prompter fails closed to deny
+(pass) default decisions and ask > prompter can deny after ask
+(pass) describeRequest > summarizes bash, file and generic tools
+
+tests/config.test.ts:
+(pass) loadConfig layering > returns defaults when no config file exists [0.84ms]
+(pass) loadConfig layering > project file overrides defaults [0.91ms]
+(pass) loadConfig layering > project file overrides global file for ordinary fields [0.86ms]
+(pass) loadConfig layering > env vars win over files [0.45ms]
+(pass) loadConfig layering > permission rules keep global-before-project order [0.73ms]
+(pass) loadConfig layering > broken JSON raises ConfigError carrying the file path [0.67ms]
+(pass) loadConfig layering > non-object top level is rejected [0.69ms]
+(pass) redactConfig > never exposes the api key value [0.09ms]
+(pass) deepMerge > overrides arrays and primitives, skips undefined [0.06ms]
+
+tests/integration.test.ts:
+(pass) integration: full repair task > model reads, edits and verifies a file; everything is persisted [30.15ms]
+(pass) integration: permission denial feedback loop > denied bash command is not executed and the refusal is fed back to the model [19.48ms]
+(pass) integration: tool error self-recovery > a failed edit is fed back and the model recovers with read then a final answer [18.15ms]
+(pass) integration: resume after process restart > a second SessionApp resumes the session and keeps full context [35.14ms]
+
+tests/session-store.test.ts:
+(pass) session lifecycle > create then resume via a fresh store instance reads identical messages [2.54ms]
+(pass) session lifecycle > messages are persisted as jsonl envelopes on disk [1.35ms]
+(pass) session lifecycle > meta is written as pretty json next to the messages [0.66ms]
+(pass) session listing and errors > listSessions returns metas ordered by creation time [1.59ms]
+(pass) session listing and errors > listSessions on a missing root returns empty list [0.29ms]
+(pass) session listing and errors > unknown session throws SessionStoreError [0.32ms]
+(pass) session listing and errors > corrupt jsonl line reports its line number [3.00ms]
+(pass) session listing and errors > session directory contains only the two expected files [0.76ms]
+
+ 168 pass
+ 0 fail
+ 401 expect() calls
+Ran 168 tests across 21 files. [3.05s]
