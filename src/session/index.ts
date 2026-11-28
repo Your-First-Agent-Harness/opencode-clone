@@ -17,3 +17,9 @@ export {
   type ToolPart,
   type ToolState,
 } from "./message";
+export {
+  SessionCorruptionError,
+  SessionStore,
+  SessionStoreError,
+  type SessionMeta,
+} from "./store";
