@@ -13,3 +13,4 @@ export {
 } from "./protocol";
 export { StdioTransport, type StdioTransportOptions } from "./stdio-transport";
 export { McpTransportError, type McpTransport } from "./transport";
+export { mcpToolToDefinition, registerMcpTools } from "./adapter";

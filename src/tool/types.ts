@@ -36,6 +36,11 @@ export interface ToolDefinition {
   name: string;
   description: string;
   parameters: Record<string, ParamSpec>;
+  /**
+   * 透传模式:跳过本地参数校验,入参原样交给 execute。
+   * 用于 MCP 适配工具——参数 schema 由远端 server 持有并校验。
+   */
+  passthrough?: boolean;
   execute(input: Record<string, unknown>, ctx: ToolContext): Promise<ToolResult>;
 }
 
