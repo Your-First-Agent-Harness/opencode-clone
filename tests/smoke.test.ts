@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { parseArgs } from "../src/cli/parse-args";
-import { loadProviderConfig } from "../src/provider/types";
 
 describe("parse-args", () => {
   test("defaults to hello command", () => {
@@ -16,30 +15,14 @@ describe("parse-args", () => {
     expect(parsed.flags.workdir).toBe("/tmp/x");
   });
 
-  test("parses boolean flags", () => {
-    const parsed = parseArgs(["chat", "--verbose", "say pong"]);
+  test("parses boolean flags and inline --flag=value", () => {
+    const parsed = parseArgs(["chat", "--verbose", "--model=x", "say pong"]);
     expect(parsed.flags.verbose).toBe(true);
+    expect(parsed.flags.model).toBe("x");
     expect(parsed.positional).toEqual(["say pong"]);
   });
-});
 
-describe("loadProviderConfig", () => {
-  test("reads HARNESS_* env with local fallback", () => {
-    const cfg = loadProviderConfig({
-      HARNESS_BASE_URL: "https://example.test/v1",
-      HARNESS_API_KEY: "sk-test",
-      HARNESS_MODEL: "test-model",
-    });
-    expect(cfg).toEqual({
-      baseUrl: "https://example.test/v1",
-      apiKey: "sk-test",
-      model: "test-model",
-    });
-  });
-
-  test("falls back when env is empty", () => {
-    const cfg = loadProviderConfig({});
-    expect(cfg.apiKey).toBe("");
-    expect(cfg.baseUrl).toContain("localhost");
+  test("value flag without a value throws", () => {
+    expect(() => parseArgs(["run", "--task-file"])).toThrow(/requires a value/);
   });
 });

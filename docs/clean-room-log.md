@@ -5,3 +5,4 @@
 | 批次 | 日期 | 阅读的上游 pin 路径 | 产出模块 | 是否复制代码 | AI 提示是否含上游源码 | 备注 |
 |---|---|---|---|---|---|---|
 | B0 | 2026-11-28 | 仅仓库树与 README(sst/opencode@v1.19.6) | docs/research/00-overview.md | 否 | 否 | D0 结构核验 |
+| B1 | 2026-11-28 | agent.ts、config.ts、config/ 目录(sst/opencode@v1.19.6,gh api 只读) | docs/research/01-agent-loop.md、src/config/ | 否 | 否 | 只记录分层顺序与行为契约,独立实现 |
