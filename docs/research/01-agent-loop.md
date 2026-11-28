@@ -72,3 +72,12 @@ sequenceDiagram
 
 - 主循环对"模型同时返回多个 tool_call"是并行还是顺序执行?留待 D8 读 execution 并用 fixture 实验确认,当前按顺序实现(更易做权限裁决)。
 - compaction 的触发阈值如何表达为配置?D13 处理。
+
+## 8. D8 实现回填(2026-11-28)
+
+`src/agent/loop.ts` 已按上述契约实现 v1:
+- `runAgentLoop` 以 WireChatMessage[] 为工作历史,每回合带 `registry.definitions()` 发起流式请求
+- 工具调用顺序执行;坏 JSON 参数与 ok:false 结果都转成 tool 消息回灌,会话不中断
+- 结束条件:无工具调用(finished)或达到 maxSteps(max-steps);chat 函数可注入,7 个多步用例全部 fixture 驱动
+- 与上游差异:无 effect 服务化、无并行工具;权限切面 D10 加在 registry.execute 之外
+- 开放问题 1 的答案维持顺序执行;并行化列为 stretch
