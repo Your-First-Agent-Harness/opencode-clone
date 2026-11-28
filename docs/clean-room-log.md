@@ -7,3 +7,4 @@
 | B0 | 2026-11-28 | 仅仓库树与 README(sst/opencode@v1.19.6) | docs/research/00-overview.md | 否 | 否 | D0 结构核验 |
 | B1 | 2026-11-28 | agent.ts、config.ts、config/ 目录(sst/opencode@v1.19.6,gh api 只读) | docs/research/01-agent-loop.md、src/config/ | 否 | 否 | 只记录分层顺序与行为契约,独立实现 |
 | B2 | 2026-11-28 | 未读上游实现;依据 OpenAI 公开 SSE 线协议规范 | src/provider/(sse、chat)、tests/fixtures/*.sse | 否 | 否 | 裸 fetch 独立实现,报文为手写 mock 非真实密钥数据 |
+| B3 | 2026-11-28 | 仅按 00 总览的行为契约(pin 版本该文件已迁移) | src/session/message.ts、docs/research/05-session.md | 否 | 否 | 判别联合与状态机自行设计 |

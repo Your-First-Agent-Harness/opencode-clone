@@ -12,8 +12,19 @@
 ## 1. 模块地图
 | 文件/目录 | 一句话职责 | 邻居模块 |
 |---|---|---|
+| 上游 `session/message.ts` | Message/Part 领域模型(D4 行为对照,源码在 pin 版本已迁移,以 00 总览记录的形状为准) | provider、tool |
+| 本项目 `src/session/message.ts` | D4 落地:判别联合 Part、工具状态机、版本化序列化 | provider(D8 衔接)、storage(D11) |
 
 ## 2. 关键抽象
+
+### D4 已实现(本项目)
+- `Message { id, info{role, providerId?, modelId?, time}, parts: Part[] }`
+- Part 判别联合:`text` / `reasoning` / `tool`;ToolPart 带状态机 `pending→running→completed|error`,终态不可迁移
+- 落盘信封 `Envelope { schemaVersion: 1, message }`,反序列化逐项校验,坏帧/未知类型/版本不符抛 MessageValidationError
+- 与上游差异:不引 zod/effect,手写判别联合校验(零运行时依赖,错误消息自带字段上下文)
+
+### 待实现(D11 持久化)
+- 会话目录布局、message/*.json 原子写、resume 与 fork
 
 ## 3. 数据流
 
