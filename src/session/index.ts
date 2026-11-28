@@ -23,3 +23,4 @@ export {
   SessionStoreError,
   type SessionMeta,
 } from "./store";
+export { SessionApp, messagesToWire, type SessionAppOptions } from "./app";

@@ -12,8 +12,18 @@
 ## 1. 模块地图
 | 文件/目录 | 一句话职责 | 邻居模块 |
 |---|---|---|
+| 上游 `packages/cli`、`packages/tui`(Go) | CLI 入口与终端 UI,经 RPC 驱动 core | core、server |
+| 本项目 `src/cli/parse-args.ts` | D1 最小参数解析 | index |
+| 本项目 `src/cli/render.ts` | D9 控制台事件渲染器(可注入 writer) | agent 事件 |
+| 本项目 `src/cli/repl.ts` | D12 行式 REPL(readline async iterator) | SessionApp |
+| 本项目 `src/index.ts` | 子命令路由:hello/config/chat/run/new/resume/sessions | 全部模块 |
 
-## 2. 关键抽象
+## 2. 关键抽象(D12 已实现)
+
+- 一次性 `run`(不落盘)与持久化 `new`/`resume`(SessionApp + jsonl)两条入口分开,职责清晰
+- REPL 只做行读取与斜杠命令,业务全在 SessionApp;流可注入,测试用 Readable.from 脚本化
+- Bun 1.1.x 的 readline question() 在流结束时 reject 且丢缓冲行,必须用 `for await...of rl` 形态
+- D19 的 TUI 计划:实现同一 AgentEvent 回调接口的渲染器替换 render.ts,不动 loop/app
 
 ## 3. 数据流
 
