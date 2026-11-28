@@ -1,0 +1,23 @@
+bun test v1.1.18 (5a0b9352)
+
+tests/smoke.test.ts:
+(pass) parse-args > defaults to hello command [0.38ms]
+(pass) parse-args > parses positional args and string flags [0.21ms]
+(pass) parse-args > parses boolean flags and inline --flag=value [0.01ms]
+(pass) parse-args > value flag without a value throws [2.01ms]
+
+tests/config.test.ts:
+(pass) loadConfig layering > returns defaults when no config file exists [0.87ms]
+(pass) loadConfig layering > project file overrides defaults [3.38ms]
+(pass) loadConfig layering > project file overrides global file for ordinary fields [0.63ms]
+(pass) loadConfig layering > env vars win over files [0.46ms]
+(pass) loadConfig layering > permission rules keep global-before-project order [1.01ms]
+(pass) loadConfig layering > broken JSON raises ConfigError carrying the file path [0.99ms]
+(pass) loadConfig layering > non-object top level is rejected [0.46ms]
+(pass) redactConfig > never exposes the api key value [0.52ms]
+(pass) deepMerge > overrides arrays and primitives, skips undefined [0.22ms]
+
+ 13 pass
+ 0 fail
+ 27 expect() calls
+Ran 13 tests across 2 files. [103.00ms]

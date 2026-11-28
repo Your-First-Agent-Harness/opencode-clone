@@ -1,0 +1,16 @@
+{
+  "provider": {
+    "baseUrl": "http://localhost:11434/v1",
+    "model": "local-model",
+    "apiKeyConfigured": true
+  },
+  "agent": {
+    "maxSteps": 25
+  },
+  "toolOutput": {
+    "maxChars": 20000
+  },
+  "permission": {
+    "ruleCount": 0
+  }
+}

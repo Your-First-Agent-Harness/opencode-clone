@@ -1,7 +1,6 @@
 /**
- * Provider 层最小类型(Day 1 骨架)。
- * D3 在此基础上实现 OpenAI 兼容 chat completions + SSE 流式客户端。
- * 统一读取 HARNESS_BASE_URL / HARNESS_API_KEY / HARNESS_MODEL 三个环境变量。
+ * Provider 层聊天协议类型(D1 建立,D3 实现 SSE 客户端时消费)。
+ * 配置入口统一收敛到 src/config;本文件只描述线上报文形状。
  */
 
 export type ChatRole = "system" | "user" | "assistant" | "tool";
@@ -13,22 +12,8 @@ export interface ChatMessage {
   toolCallId?: string;
 }
 
-/** 流式分片:文本增量 / 工具调用增量 / 结束信号,Day 1 只声明不实现 */
+/** 流式分片:文本增量 / 工具调用增量 / 结束信号,D3 起逐步实现 */
 export type ChatChunk =
   | { type: "text-delta"; text: string }
   | { type: "tool-call-delta"; toolCallId: string; name: string; argumentsJson: string }
   | { type: "done"; finishReason: "stop" | "tool-calls" | "length" };
-
-export interface ProviderConfig {
-  baseUrl: string;
-  apiKey: string;
-  model: string;
-}
-
-export function loadProviderConfig(env: NodeJS.ProcessEnv = process.env): ProviderConfig {
-  return {
-    baseUrl: env.HARNESS_BASE_URL ?? "http://localhost:11434/v1",
-    apiKey: env.HARNESS_API_KEY ?? "",
-    model: env.HARNESS_MODEL ?? "local-model",
-  };
-}
