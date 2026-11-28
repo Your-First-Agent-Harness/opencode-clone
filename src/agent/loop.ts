@@ -65,6 +65,8 @@ export interface RunAgentOptions {
   policy?: PermissionPolicy;
   /** 测试注入的聊天下发;生产默认用裸 fetch 的 streamChat */
   chat?: ChatFn;
+  /** resume 场景的历史线消息,会放在本轮 user 消息之前 */
+  initialMessages?: WireChatMessage[];
 }
 
 function isAbortError(error: unknown): boolean {
@@ -130,6 +132,7 @@ export async function runAgentLoop(options: RunAgentOptions): Promise<AgentRunRe
 
   const messages: WireChatMessage[] = [];
   if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
+  if (options.initialMessages) messages.push(...options.initialMessages);
   messages.push({ role: "user", content: prompt });
 
   const steps: AgentStep[] = [];
