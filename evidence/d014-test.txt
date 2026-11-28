@@ -1,0 +1,158 @@
+bun test v1.1.18 (5a0b9352)
+
+tests/provider.test.ts:
+(pass) streamChat text stream > parses text deltas and done over a normal response [16.69ms]
+(pass) streamChat text stream > reassembles frames split across tiny network chunks [3.79ms]
+(pass) streamChat text stream > sends correct URL, auth header and streaming body [3.77ms]
+(pass) streamChat tool calls > accumulates fragmented tool arguments into complete JSON [0.33ms]
+(pass) streamChat errors > wraps non-2xx responses in ProviderError with status [1.04ms]
+(pass) streamChat errors > omits authorization header when no api key [0.50ms]
+(pass) ChatStreamParser resilience > skips malformed frames instead of killing the stream [0.39ms]
+(pass) ChatStreamParser resilience > iterSseData ignores comment and non-data lines [0.21ms]
+
+tests/builtins.test.ts:
+(pass) read tool > reads a file by relative path [3.48ms]
+(pass) read tool > reads nested relative paths [0.82ms]
+(pass) read tool > missing file returns structured failure [0.38ms]
+(pass) read tool > directory path is rejected with a clear error [0.32ms]
+(pass) bash tool > runs a command and captures stdout with exit code [7.10ms]
+(pass) bash tool > runs inside the given cwd [5.38ms]
+(pass) bash tool > non-zero exit is a failed result but keeps the output [3.97ms]
+(pass) bash tool > captures stderr separately [3.87ms]
+(pass) bash tool > timeout kills the process and reports the limit [204.17ms]
+(pass) bash tool > clamps absurd timeout values into the allowed range [6.61ms]
+(pass) builtin tools through the registry > both tools register and the registry truncates long output [7.81ms]
+
+tests/smoke.test.ts:
+(pass) parse-args > defaults to hello command
+(pass) parse-args > parses positional args and string flags [0.12ms]
+(pass) parse-args > parses boolean flags and inline --flag=value [0.04ms]
+(pass) parse-args > value flag without a value throws [0.29ms]
+
+tests/tool.test.ts:
+(pass) registry bookkeeping > register / has / get / list
+(pass) registry bookkeeping > duplicate registration is rejected [0.06ms]
+(pass) registry bookkeeping > get on unknown tool throws
+(pass) toOpenAiTool schema > maps params to JSON Schema with required list and enum [0.07ms]
+(pass) toOpenAiTool schema > registry.definitions returns specs for every tool [0.03ms]
+(pass) execute happy path > runs the tool and passes validated input [0.09ms]
+(pass) execute happy path > optional params may be omitted
+(pass) execute happy path > truncates oversized output [0.11ms]
+(pass) execute error containment > unknown tool returns ok:false instead of throwing [0.02ms]
+(pass) execute error containment > non-object arguments are rejected
+(pass) execute error containment > missing required parameter
+(pass) execute error containment > wrong type and enum violations
+(pass) execute error containment > unknown parameters are rejected
+(pass) execute error containment > thrown tool error is captured as a failed result [0.09ms]
+
+tests/message.test.ts:
+(pass) message factories > user message carries a text part and timestamp [0.03ms]
+(pass) message factories > assistant message records model identity and gets unique ids [0.08ms]
+(pass) tool part state machine > allows pending -> running -> completed with patches [0.02ms]
+(pass) tool part state machine > allows pending -> error and rejects transitions from terminal states [0.08ms]
+(pass) serialization round-trip > preserves every field including tool output and envelope version [0.11ms]
+(pass) deserialization validation > rejects malformed JSON [0.19ms]
+(pass) deserialization validation > rejects unsupported schema version [0.06ms]
+(pass) deserialization validation > rejects unknown part types and malformed tool parts [0.04ms]
+(pass) deserialization validation > rejects missing required fields [0.07ms]
+
+tests/agent-events.test.ts:
+(pass) agent events > emits step, text-delta, tool-start and tool-end in order [0.70ms]
+(pass) cancellation > pre-aborted signal makes the chat throw AbortError and resolves as cancelled [1.16ms]
+(pass) cancellation > abort between tool calls stops before the next tool runs [0.17ms]
+(pass) console renderer > renders text inline and tool calls as status lines [0.70ms]
+(pass) console renderer > renders failed tool with its error message [0.05ms]
+(pass) console renderer > long argument previews are truncated [0.09ms]
+
+tests/compaction.test.ts:
+(pass) shouldCompact > triggers at threshold and stays quiet below it [0.17ms]
+(pass) shouldCompact > disabled config never compacts [0.07ms]
+(pass) compactMessages > keeps leading system and the most recent messages [0.17ms]
+(pass) compactMessages > summary carries counts and earliest user requests [0.06ms]
+(pass) compactMessages > is idempotent: compacted output no longer crosses the threshold [0.04ms]
+(pass) compactMessages > returns input unchanged when compaction is not due [0.02ms]
+(pass) token estimate > counts content and tool call arguments [0.07ms]
+(pass) loop integration > long history is compacted before the provider request [0.68ms]
+
+tests/edit.test.ts:
+(pass) edit tool > replaces a unique string and persists the file [1.66ms]
+(pass) edit tool > supports multi-line oldString [0.81ms]
+(pass) edit tool > zero matches fails with a re-read hint [0.36ms]
+(pass) edit tool > multiple matches fail and leave the file untouched [0.35ms]
+(pass) edit tool > identical old and new string is rejected [0.21ms]
+(pass) edit tool > missing file is a structured failure [0.18ms]
+(pass) edit tool > works through the registry with parameter validation [0.59ms]
+
+tests/agent-loop.test.ts:
+(pass) runAgentLoop > single text turn finishes without invoking tools [0.36ms]
+(pass) runAgentLoop > tool call is executed and its result is fed back before the final answer [0.18ms]
+(pass) runAgentLoop > tool definitions are passed on every request [0.08ms]
+(pass) runAgentLoop > system prompt is injected as the first message [0.02ms]
+(pass) runAgentLoop > loop stops with max-steps when the model keeps calling tools [0.08ms]
+(pass) runAgentLoop > malformed tool arguments become a tool error message, not a crash [0.08ms]
+(pass) runAgentLoop > a failed tool result is fed back and the loop continues [0.13ms]
+
+tests/repl-app.test.ts:
+(pass) runRepl > runs one turn per input line and exits on /exit [2.26ms]
+(pass) runRepl > EOF ends the loop and empty lines are ignored [0.20ms]
+(pass) runRepl > /quit is also accepted [0.13ms]
+(pass) SessionApp end-to-end > new session persists user and assistant messages to disk [2.60ms]
+(pass) SessionApp end-to-end > tool calls are persisted as completed tool parts [1.36ms]
+(pass) SessionApp end-to-end > resume restores history as wire context for the next turn [2.87ms]
+(pass) SessionApp end-to-end > resume of unknown session throws [0.20ms]
+(pass) messagesToWire > rebuilds tool call and tool result pairs from persisted messages [1.41ms]
+
+tests/agent-permission.test.ts:
+(pass) agent loop permission切面 > deny verdict skips tool execution and feeds the refusal back [0.31ms]
+(pass) agent loop permission切面 > allow verdict executes the tool normally [0.12ms]
+(pass) agent loop permission切面 > ask is resolved by the prompter and a denial still blocks execution [0.07ms]
+(pass) agent loop permission切面 > without a policy the loop keeps the legacy all-allow behavior [0.07ms]
+
+tests/permission.test.ts:
+(pass) glob matching > star stays within a path segment
+(pass) glob matching > double star crosses directories [0.03ms]
+(pass) glob matching > question mark matches one character [0.01ms]
+(pass) glob matching > regex metacharacters are treated literally
+(pass) PermissionPolicy tool and pattern matching > plain tool rule matches every call of that tool
+(pass) PermissionPolicy tool and pattern matching > wildcard tool rule with pattern [0.06ms]
+(pass) PermissionPolicy tool and pattern matching > bash pattern matches the command string via glob
+(pass) PermissionPolicy tool and pattern matching > file pattern is resolved against cwd [0.03ms]
+(pass) PermissionPolicy tool and pattern matching > first matching rule wins, so specific rules come first [0.02ms]
+(pass) PermissionPolicy tool and pattern matching > pattern rule does not match tools without the expected input field [0.02ms]
+(pass) default decisions and ask > default allow and deny do not invoke a prompter [0.01ms]
+(pass) default decisions and ask > ask rule resolves through the prompter [0.01ms]
+(pass) default decisions and ask > default ask without a prompter fails closed to deny
+(pass) default decisions and ask > prompter can deny after ask
+(pass) describeRequest > summarizes bash, file and generic tools [0.02ms]
+
+tests/config.test.ts:
+(pass) loadConfig layering > returns defaults when no config file exists [0.11ms]
+(pass) loadConfig layering > project file overrides defaults [0.93ms]
+(pass) loadConfig layering > project file overrides global file for ordinary fields [0.76ms]
+(pass) loadConfig layering > env vars win over files [0.48ms]
+(pass) loadConfig layering > permission rules keep global-before-project order [0.55ms]
+(pass) loadConfig layering > broken JSON raises ConfigError carrying the file path [0.96ms]
+(pass) loadConfig layering > non-object top level is rejected [0.46ms]
+(pass) redactConfig > never exposes the api key value [0.06ms]
+(pass) deepMerge > overrides arrays and primitives, skips undefined [0.01ms]
+
+tests/integration.test.ts:
+(pass) integration: full repair task > model reads, edits and verifies a file; everything is persisted [9.14ms]
+(pass) integration: permission denial feedback loop > denied bash command is not executed and the refusal is fed back to the model [1.54ms]
+(pass) integration: tool error self-recovery > a failed edit is fed back and the model recovers with read then a final answer [1.39ms]
+(pass) integration: resume after process restart > a second SessionApp resumes the session and keeps full context [1.89ms]
+
+tests/session-store.test.ts:
+(pass) session lifecycle > create then resume via a fresh store instance reads identical messages [1.25ms]
+(pass) session lifecycle > messages are persisted as jsonl envelopes on disk [1.11ms]
+(pass) session lifecycle > meta is written as pretty json next to the messages [0.55ms]
+(pass) session listing and errors > listSessions returns metas ordered by creation time [1.68ms]
+(pass) session listing and errors > listSessions on a missing root returns empty list [0.13ms]
+(pass) session listing and errors > unknown session throws SessionStoreError [0.15ms]
+(pass) session listing and errors > corrupt jsonl line reports its line number [0.96ms]
+(pass) session listing and errors > session directory contains only the two expected files [0.47ms]
+
+ 122 pass
+ 0 fail
+ 290 expect() calls
+Ran 122 tests across 15 files. [474.00ms]
