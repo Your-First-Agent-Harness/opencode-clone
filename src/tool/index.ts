@@ -10,5 +10,5 @@ export {
   type ToolResult,
 } from "./types";
 export { ToolRegistry, ToolRegistryError } from "./registry";
-export { bashTool, createBuiltinTools, readTool } from "./builtins";
+export { bashTool, createBuiltinTools, editTool, readTool } from "./builtins";
 export { resolveWithin } from "./paths";
