@@ -1,0 +1,18 @@
+# D030 最终发布验收
+# UTC 2026-11-28
+
+## Tests
+206 pass / 0 fail
+
+## Typecheck
+tsc: 0
+
+## Coverage (D028 freeze)
+93.53% functions / 94.77% lines
+
+## Release checklist
+- D001-D030 branches retained and pushed
+- main contains D001-D030 no-ff merges
+- README, ADR, research overview, completion checklist and retrospective present
+- clean-room ledger contains B0-B28 entries
+- v0.1.0 tag created and pushed
