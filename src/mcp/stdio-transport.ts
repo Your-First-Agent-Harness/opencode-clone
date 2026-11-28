@@ -48,7 +48,8 @@ export class StdioTransport {
   }
 
   private async readStdout(): Promise<void> {
-    const reader = new Response(this.proc!.stdout).body!.getReader();
+    const stdout = this.proc!.stdout as ReadableStream<Uint8Array>;
+    const reader = new Response(stdout).body!.getReader();
     const decoder = new TextDecoder();
     for (;;) {
       const { value, done } = await reader.read();
@@ -64,7 +65,8 @@ export class StdioTransport {
   }
 
   private async readStderr(): Promise<void> {
-    const text = await new Response(this.proc!.stderr).text();
+    const stderr = this.proc!.stderr as ReadableStream<Uint8Array>;
+    const text = await new Response(stderr).text();
     this.stderrLog = text;
   }
 
@@ -127,7 +129,8 @@ export class StdioTransport {
   }
 
   private write(payload: unknown): void {
-    this.proc!.stdin!.write(`${JSON.stringify(payload)}\n`);
+    const stdin = this.proc!.stdin as Bun.FileSink;
+    stdin.write(`${JSON.stringify(payload)}\n`);
   }
 
   async close(): Promise<void> {
