@@ -118,7 +118,7 @@ describe("builtin tools through the registry", () => {
     const cwd = await makeCwd();
     const registry = new ToolRegistry();
     for (const tool of createBuiltinTools()) registry.register(tool);
-    expect(registry.list().map((t) => t.name)).toEqual(["read", "bash"]);
+    expect(registry.list().map((t) => t.name)).toEqual(["read", "bash", "edit"]);
 
     const result = await registry.execute(
       "bash",

@@ -10,3 +10,4 @@
 | B3 | 2026-11-28 | 仅按 00 总览的行为契约(pin 版本该文件已迁移) | src/session/message.ts、docs/research/05-session.md | 否 | 否 | 判别联合与状态机自行设计 |
 | B4 | 2026-11-28 | 上游 tool/plugin 组织模式(00 总览) | src/tool/、docs/research/03-tools.md | 否 | 否 | 接口与校验器自行设计 |
 | B5 | 2026-11-28 | 未读上游实现;按 shell/read 行为契约 | src/tool/builtins/(read、bash)、paths.ts | 否 | 否 | Bun.spawn 封装独立实现 |
+| B6 | 2026-11-28 | 未读上游实现;按 edit 行为契约 | src/tool/builtins/edit.ts | 否 | 否 | 唯一匹配+原子写自行设计 |
