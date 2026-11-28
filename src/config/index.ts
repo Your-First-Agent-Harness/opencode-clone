@@ -8,6 +8,7 @@ export {
 } from "./load";
 export type {
   AgentConfig,
+  CompactionConfig,
   ConfigFile,
   HarnessConfig,
   PermissionDecision,

@@ -24,3 +24,4 @@ export {
   type SessionMeta,
 } from "./store";
 export { SessionApp, messagesToWire, type SessionAppOptions } from "./app";
+export { compactMessages, estimateTokens, shouldCompact } from "./compaction";

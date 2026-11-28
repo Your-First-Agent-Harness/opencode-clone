@@ -12,7 +12,8 @@
  * - AbortError 优雅收敛为 stopReason:"cancelled",不向调用方抛异常
  */
 
-import type { ProviderConfig } from "../config";
+import type { CompactionConfig, ProviderConfig } from "../config";
+import { compactMessages, shouldCompact } from "../session/compaction";
 import type { PermissionPolicy } from "../permission";
 import type { ChatChunk, WireChatMessage } from "../provider";
 import { streamChat } from "../provider";
@@ -67,6 +68,8 @@ export interface RunAgentOptions {
   chat?: ChatFn;
   /** resume 场景的历史线消息,会放在本轮 user 消息之前 */
   initialMessages?: WireChatMessage[];
+  /** 压缩配置;省略或 enabled:false 时不压缩 */
+  compaction?: CompactionConfig;
 }
 
 function isAbortError(error: unknown): boolean {
@@ -140,6 +143,10 @@ export async function runAgentLoop(options: RunAgentOptions): Promise<AgentRunRe
 
   for (let stepIndex = 1; stepIndex <= maxSteps; stepIndex++) {
     onEvent?.({ type: "step", index: stepIndex });
+
+    if (options.compaction && shouldCompact(messages, options.compaction)) {
+      messages.splice(0, messages.length, ...compactMessages(messages, options.compaction));
+    }
 
     let turn: { text: string; toolCalls: RawToolCall[] };
     try {
