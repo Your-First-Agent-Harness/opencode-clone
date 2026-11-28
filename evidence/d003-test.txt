@@ -1,0 +1,33 @@
+bun test v1.1.18 (5a0b9352)
+
+tests/provider.test.ts:
+(pass) streamChat text stream > parses text deltas and done over a normal response [9.16ms]
+(pass) streamChat text stream > reassembles frames split across tiny network chunks [2.18ms]
+(pass) streamChat text stream > sends correct URL, auth header and streaming body [2.09ms]
+(pass) streamChat tool calls > accumulates fragmented tool arguments into complete JSON [0.43ms]
+(pass) streamChat errors > wraps non-2xx responses in ProviderError with status [1.56ms]
+(pass) streamChat errors > omits authorization header when no api key [0.41ms]
+(pass) ChatStreamParser resilience > skips malformed frames instead of killing the stream [0.17ms]
+(pass) ChatStreamParser resilience > iterSseData ignores comment and non-data lines [0.11ms]
+
+tests/smoke.test.ts:
+(pass) parse-args > defaults to hello command [0.09ms]
+(pass) parse-args > parses positional args and string flags [0.03ms]
+(pass) parse-args > parses boolean flags and inline --flag=value
+(pass) parse-args > value flag without a value throws [0.08ms]
+
+tests/config.test.ts:
+(pass) loadConfig layering > returns defaults when no config file exists [0.79ms]
+(pass) loadConfig layering > project file overrides defaults [1.78ms]
+(pass) loadConfig layering > project file overrides global file for ordinary fields [0.68ms]
+(pass) loadConfig layering > env vars win over files [0.44ms]
+(pass) loadConfig layering > permission rules keep global-before-project order [0.66ms]
+(pass) loadConfig layering > broken JSON raises ConfigError carrying the file path [0.62ms]
+(pass) loadConfig layering > non-object top level is rejected [1.13ms]
+(pass) redactConfig > never exposes the api key value [0.06ms]
+(pass) deepMerge > overrides arrays and primitives, skips undefined [0.02ms]
+
+ 21 pass
+ 0 fail
+ 47 expect() calls
+Ran 21 tests across 3 files. [117.00ms]
