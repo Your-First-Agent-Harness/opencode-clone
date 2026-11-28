@@ -26,3 +26,4 @@
 | B19 | 2026-11-28 | 未读上游实现;依据 RFC 9110 Retry-After 与指数退避公开实践 | src/provider/retry.ts、chat.ts 重试接入、tests/retry.test.ts | 否 | 否 | 分类集合、抖动公式与重试边界自行设计 |
 | B20 | 2026-11-28 | 未读上游实现;依据 JSONL、CLI debug logging 与 API redaction 公开实践 | src/observability/trace.ts、provider/agent/session trace 接入、tests/trace.test.ts | 否 | 否 | JSONL 串行 sink、递归敏感字段脱敏与 --debug 生命周期自行设计 |
 | B21 | 2026-11-28 | 未读上游实现;依据多后端配置、能力标签与 CLI profile 公开通用模式 | src/provider/profiles.ts、config profiles 域、CLI --profile、tests/profiles.test.ts | 否 | 否 | profile 解析快照、能力标签与密钥脱敏自行设计 |
+| B22 | 2026-11-28 | 未读上游实现;依据 POSIX fsync/rename 原子性与写前日志公开常识 | src/util/fs.ts、src/session/store.ts fork/cleanup、tests/session-fork.test.ts | 否 | 否 | fsync+rename、分支复制与临时文件恢复策略自行设计 |

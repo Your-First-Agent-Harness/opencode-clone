@@ -57,6 +57,7 @@ export class SessionApp {
 
   /** 接续已有会话:校验存在并把磁盘历史还原为线协议上下文 */
   async resume(sessionId: string): Promise<string> {
+    await this.options.store.cleanupTempFiles(sessionId);
     await this.options.store.getMeta(sessionId); // 不存在则抛 SessionStoreError
     const history = await this.options.store.loadMessages(sessionId);
     this.initialMessages = messagesToWire(history);
