@@ -4,7 +4,7 @@
  */
 
 import fs from "node:fs/promises";
-import { resolveWithin } from "../paths";
+import { resolveSecureWithin } from "../paths";
 import type { ToolDefinition } from "../types";
 
 export const readTool: ToolDefinition = {
@@ -15,7 +15,12 @@ export const readTool: ToolDefinition = {
     filePath: { type: "string", description: "Absolute or cwd-relative path to the file" },
   },
   async execute(input, ctx) {
-    const target = resolveWithin(ctx.cwd, String(input.filePath));
+    let target: string;
+    try {
+      target = await resolveSecureWithin(ctx.cwd, String(input.filePath));
+    } catch (error) {
+      return { ok: false, output: "", error: error instanceof Error ? error.message : String(error) };
+    }
     try {
       const stat = await fs.stat(target);
       if (stat.isDirectory()) {
