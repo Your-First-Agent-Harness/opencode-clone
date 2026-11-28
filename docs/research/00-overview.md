@@ -44,6 +44,21 @@
 
 D2 agent.ts → D3 provider → D4 session/message → D5-D7 tool/plugin → D10 permission → D11 session 持久化 → D15-16 mcp → D17 prompt 装配。
 
-## 6. 开放问题
+## 6. 已完成能力矩阵(D27)
+
+| 子系统 | 当前实现 | 关键验收 |
+|---|---|---|
+| provider | SSE、tool calls、profile、429/5xx retry、debug trace | provider/retry/trace tests |
+| agent | 多步工具回灌、取消、compaction、权限切面 | agent-loop/integration/soak |
+| tools | read/bash/edit、超时进程树清理、路径与 symlink 防护 | builtins/bash-hardening/security |
+| session | JSONL、原子 fsync、resume、fork、REPL | session-store/session-fork/repl |
+| MCP | stdio 握手、tools/list/call、退出/取消/噪声容错 | mcp/mcp-hardening |
+| CLI/TUI | chat/run/new/resume/sessions、静态/TUI、--debug/--profile | smoke/tui/trace |
+
+## 7. 运行边界
+
+这是学习型 MVP，不宣称覆盖生产级账号系统、插件市场、LSP、数据库、多租户隔离或完整模型目录。默认 provider 是 OpenAI-compatible endpoint；真实 API 调用需用户自行提供环境变量。
+
+## 8. 开放问题
 - v1.19.6 中工具从 `tool/*.ts` 迁移到 `tool/plugin/*.ts` 的历史原因与接口差异(D5 读 git log 确认)
 - 裸 fetch 实现 SSE 与 AI SDK 抽象之间的行为差异(自己实现时以 OpenAI 官方 SSE 规范为准)
