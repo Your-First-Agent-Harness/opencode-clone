@@ -6,6 +6,7 @@
  */
 
 import type { RetryConfig } from "../provider/retry";
+import type { ProfileConfig } from "../provider/profiles";
 
 export interface ProviderConfig {
   baseUrl: string;
@@ -47,6 +48,7 @@ export interface HarnessConfig {
   toolOutput: ToolOutputConfig;
   compaction: CompactionConfig;
   retry: RetryConfig;
+  profiles: ProfileConfig;
   permission: {
     rules: PermissionRule[];
   };
@@ -67,5 +69,6 @@ export interface RedactedConfig {
   agent: AgentConfig;
   toolOutput: ToolOutputConfig;
   retry: RetryConfig;
+  profiles: Record<string, Omit<import("../provider/profiles").ProviderProfile, "apiKey"> & { apiKeyConfigured: boolean }>;
   permission: { ruleCount: number };
 }

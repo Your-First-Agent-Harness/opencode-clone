@@ -11,7 +11,7 @@ export interface ParsedArgs {
   flags: Record<string, string | boolean>;
 }
 
-const VALUE_FLAGS = new Set(["task-file", "workdir", "model", "base-url"]);
+const VALUE_FLAGS = new Set(["task-file", "workdir", "model", "base-url", "profile"]);
 
 export function parseArgs(argv: string[]): ParsedArgs {
   const [command = "hello", ...rest] = argv;

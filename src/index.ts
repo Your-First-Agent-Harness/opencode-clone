@@ -6,7 +6,7 @@ import { runRepl } from "./cli/repl";
 import { loadConfig, redactConfig } from "./config";
 import { JsonlTraceSink, nullTrace, tracePathFor, type TraceSink } from "./observability";
 import { createCliPrompter, fixedPrompter, PermissionPolicy } from "./permission";
-import { ProviderError } from "./provider";
+import { ProviderError, resolveProfile } from "./provider";
 import { SessionApp, SessionStore } from "./session";
 import { createBuiltinTools, ToolRegistry } from "./tool";
 
@@ -36,13 +36,19 @@ function createTrace(debug: boolean): TraceSink {
   return debug ? new JsonlTraceSink(tracePathFor(process.cwd())) : nullTrace;
 }
 
+function selectedConfig(profileId?: string) {
+  const config = loadConfig();
+  if (!profileId) return config;
+  return { ...config, provider: resolveProfile(config.profiles.profiles, profileId, config.provider).provider };
+}
+
 /** 一次性任务:不持久化,沿用 D8-D10 的 run 子命令 */
-async function runAgent(prompt: string, autoApprove: boolean, debug: boolean): Promise<number> {
+async function runAgent(prompt: string, autoApprove: boolean, debug: boolean, profileId?: string): Promise<number> {
   if (!prompt) {
     console.error("usage: harness-ts run <prompt>");
     return 1;
   }
-  const config = loadConfig();
+  const config = selectedConfig(profileId);
   const controller = new AbortController();
   const onSigint = (): void => controller.abort();
   process.on("SIGINT", onSigint);
@@ -75,8 +81,8 @@ async function runAgent(prompt: string, autoApprove: boolean, debug: boolean): P
 }
 
 /** 持久化会话 REPL:new 与 resume 共用 */
-async function runSession(mode: "new" | "resume", sessionId?: string, debug = false): Promise<number> {
-  const config = loadConfig();
+async function runSession(mode: "new" | "resume", sessionId?: string, debug = false, profileId?: string): Promise<number> {
+  const config = selectedConfig(profileId);
   const store = defaultStore();
   const renderer = createCliEventRenderer(process.stdout);
   const trace = createTrace(debug);
@@ -144,7 +150,7 @@ async function main(): Promise<void> {
       break;
     case "chat": {
       const { streamChat } = await import("./provider");
-      const config = loadConfig();
+      const config = selectedConfig(typeof args.flags.profile === "string" ? args.flags.profile : undefined);
       try {
         for await (const chunk of streamChat(config.provider, [
           { role: "user", content: args.positional.join(" ") },
@@ -164,13 +170,14 @@ async function main(): Promise<void> {
         args.positional.join(" "),
         args.flags.yes === true,
         args.flags.debug === true,
+        typeof args.flags.profile === "string" ? args.flags.profile : undefined,
       );
       break;
     case "new":
-      process.exitCode = await runSession("new", undefined, args.flags.debug === true);
+      process.exitCode = await runSession("new", undefined, args.flags.debug === true, typeof args.flags.profile === "string" ? args.flags.profile : undefined);
       break;
     case "resume":
-      process.exitCode = await runSession("resume", args.positional[0], args.flags.debug === true);
+      process.exitCode = await runSession("resume", args.positional[0], args.flags.debug === true, typeof args.flags.profile === "string" ? args.flags.profile : undefined);
       break;
     case "sessions":
       process.exitCode = await listSessions();
