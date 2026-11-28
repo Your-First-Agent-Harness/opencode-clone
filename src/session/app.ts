@@ -87,6 +87,7 @@ export class SessionApp {
       onEvent,
       initialMessages: this.initialMessages,
       compaction: config.compaction,
+      retry: config.retry,
       ...(chat ? { chat } : {}),
     });
 

@@ -1,0 +1,23 @@
+# D020 脱敏冒烟:HARNESS_API_KEY 仅以布尔态出现
+# UTC 2026-11-28T12:00:42Z
+{
+  "provider": {
+    "baseUrl": "http://localhost:11434/v1",
+    "model": "local-model",
+    "apiKeyConfigured": true
+  },
+  "agent": {
+    "maxSteps": 25
+  },
+  "toolOutput": {
+    "maxChars": 20000
+  },
+  "retry": {
+    "maxRetries": 3,
+    "baseDelayMs": 500,
+    "maxDelayMs": 8000
+  },
+  "permission": {
+    "ruleCount": 0
+  }
+}

@@ -1,8 +1,11 @@
 /**
  * 配置类型定义(D2)。
- * 对标上游 config.ts 的 Info schema,按 MVP 裁剪为四个域:
- * provider(模型接入)、agent(循环上限)、toolOutput(截断)、permission(D10 扩展)。
+ * 对标上游 config.ts 的 Info schema,按 MVP 裁剪为五个域:
+ * provider(模型接入)、agent(循环上限)、toolOutput(截断)、permission(D10 扩展)、
+ * retry(D20 瞬时故障退避)。
  */
+
+import type { RetryConfig } from "../provider/retry";
 
 export interface ProviderConfig {
   baseUrl: string;
@@ -43,6 +46,7 @@ export interface HarnessConfig {
   agent: AgentConfig;
   toolOutput: ToolOutputConfig;
   compaction: CompactionConfig;
+  retry: RetryConfig;
   permission: {
     rules: PermissionRule[];
   };
@@ -62,5 +66,6 @@ export interface RedactedConfig {
   provider: Omit<ProviderConfig, "apiKey"> & { apiKeyConfigured: boolean };
   agent: AgentConfig;
   toolOutput: ToolOutputConfig;
+  retry: RetryConfig;
   permission: { ruleCount: number };
 }
