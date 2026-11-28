@@ -24,3 +24,4 @@
 | B17 | 2026-11-28 | 未读上游实现;依据 POSIX 信号语义与 macOS pgrep 手册行为 | src/tool/builtins/bash.ts 加固、tests/bash-hardening.test.ts | 否 | 否 | 进程树递归收割独立设计;三条 shell 方案(kill 0/jobs -p/set -m)经实验否决,结论记 logs/d18.md |
 | B18 | 2026-11-28 | 未读上游实现;依据 diff(1) 公开语法与终端 ANSI 通用常识 | src/cli/diff.ts、src/cli/tui.ts、tests/diff|tui.test.ts | 否 | 否 | LCS diff 与行内 spinner 渲染独立设计,无第三方框架 |
 | B19 | 2026-11-28 | 未读上游实现;依据 RFC 9110 Retry-After 与指数退避公开实践 | src/provider/retry.ts、chat.ts 重试接入、tests/retry.test.ts | 否 | 否 | 分类集合、抖动公式与重试边界自行设计 |
+| B20 | 2026-11-28 | 未读上游实现;依据 JSONL、CLI debug logging 与 API redaction 公开实践 | src/observability/trace.ts、provider/agent/session trace 接入、tests/trace.test.ts | 否 | 否 | JSONL 串行 sink、递归敏感字段脱敏与 --debug 生命周期自行设计 |
