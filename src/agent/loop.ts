@@ -14,6 +14,7 @@
 
 import type { CompactionConfig, ProviderConfig } from "../config";
 import { compactMessages, shouldCompact } from "../session/compaction";
+import type { TraceSink } from "../observability";
 import type { PermissionPolicy } from "../permission";
 import type { ChatChunk, WireChatMessage } from "../provider";
 import { streamChat } from "../provider";
@@ -73,6 +74,8 @@ export interface RunAgentOptions {
   compaction?: CompactionConfig;
   /** provider 瞬时故障退避策略;省略走 provider 内置默认 */
   retry?: RetryConfig;
+  /** D21:脱敏 trace 出口,透传给 provider */
+  trace?: TraceSink;
 }
 
 function isAbortError(error: unknown): boolean {
@@ -158,6 +161,7 @@ export async function runAgentLoop(options: RunAgentOptions): Promise<AgentRunRe
           tools: registry.definitions(),
           signal,
           ...(options.retry ? { retry: options.retry } : {}),
+          ...(options.trace ? { trace: options.trace } : {}),
         }),
         onEvent,
       );

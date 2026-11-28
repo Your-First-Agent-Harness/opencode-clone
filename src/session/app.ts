@@ -12,6 +12,7 @@ import {
   type ChatFn,
 } from "../agent";
 import type { HarnessConfig } from "../config";
+import type { TraceSink } from "../observability";
 import type { PermissionPolicy } from "../permission";
 import type { WireChatMessage } from "../provider";
 import {
@@ -31,6 +32,7 @@ export interface SessionAppOptions {
   cwd: string;
   onEvent?: (event: AgentEvent) => void;
   chat?: ChatFn;
+  trace?: TraceSink;
 }
 
 export class SessionApp {
@@ -65,7 +67,7 @@ export class SessionApp {
   /** 执行一轮用户任务:落盘用户消息 → 跑主循环 → 落盘 assistant 消息 */
   async turn(prompt: string): Promise<AgentRunResult> {
     if (!this.sessionId) throw new Error("session not started; call start() first");
-    const { config, registry, store, policy, cwd, onEvent, chat } = this.options;
+    const { config, registry, store, policy, cwd, onEvent, chat, trace } = this.options;
 
     await store.appendMessage(this.sessionId, createUserMessage(prompt));
 
@@ -89,6 +91,7 @@ export class SessionApp {
       compaction: config.compaction,
       retry: config.retry,
       ...(chat ? { chat } : {}),
+      ...(trace ? { trace } : {}),
     });
 
     // 本轮对话并入初始上下文,保证同会话后续轮次携带完整历史

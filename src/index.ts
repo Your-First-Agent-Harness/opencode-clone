@@ -4,6 +4,7 @@ import { parseArgs } from "./cli/parse-args";
 import { createCliEventRenderer } from "./cli/tui";
 import { runRepl } from "./cli/repl";
 import { loadConfig, redactConfig } from "./config";
+import { JsonlTraceSink, nullTrace, tracePathFor, type TraceSink } from "./observability";
 import { createCliPrompter, fixedPrompter, PermissionPolicy } from "./permission";
 import { ProviderError } from "./provider";
 import { SessionApp, SessionStore } from "./session";
@@ -31,8 +32,12 @@ function defaultStore(): SessionStore {
   return new SessionStore(path.join(process.cwd(), ".harness-ts", "sessions"));
 }
 
+function createTrace(debug: boolean): TraceSink {
+  return debug ? new JsonlTraceSink(tracePathFor(process.cwd())) : nullTrace;
+}
+
 /** 一次性任务:不持久化,沿用 D8-D10 的 run 子命令 */
-async function runAgent(prompt: string, autoApprove: boolean): Promise<number> {
+async function runAgent(prompt: string, autoApprove: boolean, debug: boolean): Promise<number> {
   if (!prompt) {
     console.error("usage: harness-ts run <prompt>");
     return 1;
@@ -42,6 +47,7 @@ async function runAgent(prompt: string, autoApprove: boolean): Promise<number> {
   const onSigint = (): void => controller.abort();
   process.on("SIGINT", onSigint);
   const renderer = createCliEventRenderer(process.stdout);
+  const trace = createTrace(debug);
 
   try {
     const result = await runAgentLoop({
@@ -54,6 +60,7 @@ async function runAgent(prompt: string, autoApprove: boolean): Promise<number> {
       maxSteps: config.agent.maxSteps,
       signal: controller.signal,
       onEvent: renderer.onEvent,
+      trace,
     });
     process.stdout.write(`\n[stop: ${result.stopReason}]\n`);
     return result.stopReason === "cancelled" || result.stopReason === "finished" ? 0 : 2;
@@ -62,15 +69,17 @@ async function runAgent(prompt: string, autoApprove: boolean): Promise<number> {
     return 1;
   } finally {
     renderer.dispose();
+    await trace.flush();
     process.removeListener("SIGINT", onSigint);
   }
 }
 
 /** 持久化会话 REPL:new 与 resume 共用 */
-async function runSession(mode: "new" | "resume", sessionId?: string): Promise<number> {
+async function runSession(mode: "new" | "resume", sessionId?: string, debug = false): Promise<number> {
   const config = loadConfig();
   const store = defaultStore();
   const renderer = createCliEventRenderer(process.stdout);
+  const trace = createTrace(debug);
   const app = new SessionApp({
     config,
     registry: buildRegistry(),
@@ -78,6 +87,7 @@ async function runSession(mode: "new" | "resume", sessionId?: string): Promise<n
     policy: buildPolicy(false),
     cwd: process.cwd(),
     onEvent: renderer.onEvent,
+    trace,
   });
 
   try {
@@ -95,6 +105,7 @@ async function runSession(mode: "new" | "resume", sessionId?: string): Promise<n
     return 1;
   } finally {
     renderer.dispose();
+    await trace.flush();
   }
 }
 
@@ -149,13 +160,17 @@ async function main(): Promise<void> {
       break;
     }
     case "run":
-      process.exitCode = await runAgent(args.positional.join(" "), args.flags.yes === true);
+      process.exitCode = await runAgent(
+        args.positional.join(" "),
+        args.flags.yes === true,
+        args.flags.debug === true,
+      );
       break;
     case "new":
-      process.exitCode = await runSession("new");
+      process.exitCode = await runSession("new", undefined, args.flags.debug === true);
       break;
     case "resume":
-      process.exitCode = await runSession("resume", args.positional[0]);
+      process.exitCode = await runSession("resume", args.positional[0], args.flags.debug === true);
       break;
     case "sessions":
       process.exitCode = await listSessions();
@@ -163,7 +178,7 @@ async function main(): Promise<void> {
     default:
       console.error(`unknown command: ${args.command}`);
       console.error(
-        "available: hello | config | chat <prompt> | run <prompt> | new | resume <id> | sessions",
+        "available: hello | config | chat <prompt> | run <prompt> [--debug] | new [--debug] | resume <id> [--debug] | sessions",
       );
       process.exitCode = 1;
   }
