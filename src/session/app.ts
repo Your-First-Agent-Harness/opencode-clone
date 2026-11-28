@@ -3,7 +3,14 @@
  * 可被 CLI/REPL 复用的 SessionApp,负责每轮对话的落盘与历史还原。
  */
 
-import { runAgentLoop, type AgentEvent, type AgentRunResult, type ChatFn } from "../agent";
+import {
+  buildSystemPrompt,
+  collectEnvironment,
+  runAgentLoop,
+  type AgentEvent,
+  type AgentRunResult,
+  type ChatFn,
+} from "../agent";
 import type { HarnessConfig } from "../config";
 import type { PermissionPolicy } from "../permission";
 import type { WireChatMessage } from "../provider";
@@ -62,7 +69,14 @@ export class SessionApp {
 
     await store.appendMessage(this.sessionId, createUserMessage(prompt));
 
+    const environment = await collectEnvironment(cwd);
+    const systemPrompt = buildSystemPrompt({
+      env: environment,
+      tools: registry.definitions(),
+    });
+
     const result = await runAgentLoop({
+      systemPrompt,
       provider: config.provider,
       registry,
       policy,
