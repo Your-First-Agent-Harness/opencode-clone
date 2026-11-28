@@ -103,6 +103,9 @@ export class ToolRegistry {
   }
 
   private validate(tool: ToolDefinition, input: Record<string, unknown>): string | undefined {
+    // 透传工具(MCP)的参数由远端校验,本地只保证入参是对象(在 execute 入口已检查)
+    if (tool.passthrough) return undefined;
+
     for (const [key, spec] of Object.entries(tool.parameters)) {
       const value = input[key];
       if (value === undefined) {
