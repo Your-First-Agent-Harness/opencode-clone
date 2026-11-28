@@ -73,13 +73,20 @@ export class SessionStore {
       messageCount: 0,
     };
     await atomicWrite(this.metaPath(id), JSON.stringify(meta, null, 2));
-    await fs.writeFile(this.messagesPath(id), "", "utf8");
+    const messagesHandle = await fs.open(this.messagesPath(id), "w");
+    try { await messagesHandle.sync(); } finally { await messagesHandle.close(); }
     return meta;
   }
 
   async appendMessage(sessionId: string, message: Message, now: number = Date.now()): Promise<SessionMeta> {
     const meta = await this.getMeta(sessionId);
-    await fs.appendFile(this.messagesPath(sessionId), `${serializeMessage(message)}\n`, "utf8");
+    const handle = await fs.open(this.messagesPath(sessionId), "a");
+    try {
+      await handle.writeFile(`${serializeMessage(message)}\n`, "utf8");
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
     const updated: SessionMeta = {
       ...meta,
       updatedAt: now,
@@ -87,6 +94,43 @@ export class SessionStore {
     };
     await atomicWrite(this.metaPath(sessionId), JSON.stringify(updated, null, 2));
     return updated;
+  }
+
+  /** 创建已有会话的独立分支,保留历史但使用新的元数据时间戳。 */
+  async forkSession(sourceId: string, input: { id?: string; now?: number } = {}): Promise<SessionMeta> {
+    const source = await this.getMeta(sourceId);
+    const sourceMessages = await fs.readFile(this.messagesPath(sourceId), "utf8");
+    const id = input.id ?? crypto.randomUUID();
+    const now = input.now ?? Date.now();
+    await fs.mkdir(this.sessionDir(id), { recursive: true });
+    const meta: SessionMeta = { ...source, id, createdAt: now, updatedAt: now };
+    await atomicWrite(this.metaPath(id), JSON.stringify(meta, null, 2));
+    const handle = await fs.open(this.messagesPath(id), "w");
+    try { await handle.writeFile(sourceMessages, "utf8"); await handle.sync(); } finally { await handle.close(); }
+    return meta;
+  }
+
+  /** 清理上次崩溃遗留的同目录临时文件,不触碰正式文件。 */
+  async cleanupTempFiles(sessionId?: string): Promise<number> {
+    const dirs = sessionId ? [this.sessionDir(sessionId)] : await this.listSessionDirs();
+    let removed = 0;
+    for (const dir of dirs) {
+      let entries: string[];
+      try { entries = await fs.readdir(dir); } catch { continue; }
+      for (const entry of entries) {
+        if (!entry.startsWith(".") || !entry.endsWith(".tmp")) continue;
+        await fs.rm(path.join(dir, entry), { force: true });
+        removed++;
+      }
+    }
+    return removed;
+  }
+
+  private async listSessionDirs(): Promise<string[]> {
+    try {
+      const entries = await fs.readdir(this.rootDir, { withFileTypes: true });
+      return entries.filter((entry) => entry.isDirectory()).map((entry) => path.join(this.rootDir, entry.name));
+    } catch { return []; }
   }
 
   async getMeta(sessionId: string): Promise<SessionMeta> {

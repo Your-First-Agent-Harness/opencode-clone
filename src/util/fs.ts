@@ -10,8 +10,19 @@ export async function atomicWrite(target: string, content: string): Promise<void
   const directory = path.dirname(target);
   const temp = path.join(directory, `.${path.basename(target)}.${process.pid}.${Date.now()}.tmp`);
   try {
-    await fs.writeFile(temp, content, "utf8");
+    const handle = await fs.open(temp, "w");
+    try {
+      await handle.writeFile(content, "utf8");
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
     await fs.rename(temp, target);
+    // fsync the directory when supported; rename itself is still atomic if not.
+    try {
+      const dirHandle = await fs.open(directory, "r");
+      try { await dirHandle.sync(); } finally { await dirHandle.close(); }
+    } catch { /* Windows/filesystems without directory fsync */ }
   } catch (error) {
     await fs.rm(temp, { force: true });
     throw error;
