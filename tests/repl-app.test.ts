@@ -71,6 +71,7 @@ function config(model = "mock-model"): HarnessConfig {
     provider: { baseUrl: "https://mock.test/v1", apiKey: "sk", model },
     agent: { maxSteps: 5 },
     toolOutput: { maxChars: 20_000 },
+    compaction: { enabled: false, maxMessages: 24, keepRecent: 8 },
     permission: { rules: [] },
   };
 }

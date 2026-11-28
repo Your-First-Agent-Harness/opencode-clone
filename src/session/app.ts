@@ -72,6 +72,7 @@ export class SessionApp {
       maxSteps: config.agent.maxSteps,
       onEvent,
       initialMessages: this.initialMessages,
+      compaction: config.compaction,
       ...(chat ? { chat } : {}),
     });
 

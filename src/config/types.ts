@@ -20,6 +20,14 @@ export interface ToolOutputConfig {
   maxChars: number;
 }
 
+export interface CompactionConfig {
+  enabled: boolean;
+  /** 线消息条数达到该阈值即触发压缩 */
+  maxMessages: number;
+  /** 压缩时保留最近的消息条数(含当前轮的 user 消息) */
+  keepRecent: number;
+}
+
 /** 权限规则的最小形态:D10 实现规则引擎时扩展匹配语义 */
 export type PermissionDecision = "ask" | "allow" | "deny";
 
@@ -34,6 +42,7 @@ export interface HarnessConfig {
   provider: ProviderConfig;
   agent: AgentConfig;
   toolOutput: ToolOutputConfig;
+  compaction: CompactionConfig;
   permission: {
     rules: PermissionRule[];
   };

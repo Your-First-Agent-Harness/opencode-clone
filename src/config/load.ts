@@ -29,6 +29,7 @@ export const DEFAULT_CONFIG: HarnessConfig = {
   },
   agent: { maxSteps: 25 },
   toolOutput: { maxChars: 20_000 },
+  compaction: { enabled: true, maxMessages: 24, keepRecent: 8 },
   permission: { rules: [] },
 };
 
