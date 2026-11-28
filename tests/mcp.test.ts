@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import path from "node:path";
-import { McpClient, McpClientError, StdioTransport } from "../src/mcp";
+import { McpClient, StdioTransport } from "../src/mcp";
 import type { JsonRpcResponse, McpTransport } from "../src/mcp";
 
 /** 内存假传输:按脚本应答,记录收到的请求帧 */
