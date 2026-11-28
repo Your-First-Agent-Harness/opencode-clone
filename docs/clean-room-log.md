@@ -31,3 +31,4 @@
 | B24 | 2026-11-28 | 未读上游实现;依据 JSON-RPC 生命周期、子进程退出与 AbortSignal 公开语义 | src/mcp/stdio-transport.ts、异常夹具与 tests/mcp-hardening.test.ts | 否 | 否 | pending 清理、噪声容错、取消关闭与 close 幂等自行设计 |
 | B25 | 2026-11-28 | 未读上游实现;依据长会话窗口、预算与 soak testing 公开通用实践 | tests/soak.test.ts、compaction 固定窗口验收 | 否 | 否 | 20 轮工具 soak 与消息窗口预算断言自行设计 |
 | B26 | 2026-11-28 | 本日仅整理本仓库已有实现与研究记录 | README、docs/ADR.md、研究总览、completion-checklist | 否 | 否 | 文档结构与 MVP 边界整理,无新增源码复制 |
+| B27 | 2026-11-28 | 本日仅执行本仓库测试与覆盖率工具 | evidence/d028-coverage.txt、冻结日志 | 否 | 否 | 80% 门槛验收与冻结决策,无新增源码复制 |
