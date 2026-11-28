@@ -8,3 +8,11 @@ export {
   type RawToolCall,
   type RunAgentOptions,
 } from "./loop";
+export {
+  buildSystemPrompt,
+  collectEnvironment,
+  defaultGitRunner,
+  type GitRunner,
+  type PromptEnvironment,
+  type PromptOptions,
+} from "./prompt";
