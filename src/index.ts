@@ -2,12 +2,13 @@ import { runAgentLoop } from "./agent";
 import { parseArgs } from "./cli/parse-args";
 import { createConsoleRenderer } from "./cli/render";
 import { loadConfig, redactConfig } from "./config";
+import { createCliPrompter, fixedPrompter, PermissionPolicy } from "./permission";
 import { ProviderError } from "./provider";
 import { createBuiltinTools, ToolRegistry } from "./tool";
 
 const BANNER = "harness-ts v0.0.1 — clean-room agent harness";
 
-async function runAgent(prompt: string): Promise<number> {
+async function runAgent(prompt: string, autoApprove: boolean): Promise<number> {
   if (!prompt) {
     console.error("usage: harness-ts run <prompt>");
     return 1;
@@ -21,10 +22,19 @@ async function runAgent(prompt: string): Promise<number> {
   const onSigint = (): void => controller.abort();
   process.on("SIGINT", onSigint);
 
+  // 规则优先;无规则命中时默认 ask:TTY 交互询问,--yes 固定放行,管道下无输入则安全拒绝
+  const policy = new PermissionPolicy({
+    rules: config.permission.rules,
+    prompter: autoApprove
+      ? fixedPrompter("allow")
+      : createCliPrompter({ input: process.stdin, output: process.stdout }),
+  });
+
   try {
     const result = await runAgentLoop({
       provider: config.provider,
       registry,
+      policy,
       prompt,
       cwd: process.cwd(),
       maxChars: config.toolOutput.maxChars,
@@ -82,7 +92,10 @@ async function main(): Promise<void> {
       break;
     }
     case "run":
-      process.exitCode = await runAgent(args.positional.join(" "));
+      process.exitCode = await runAgent(
+        args.positional.join(" "),
+        args.flags.yes === true,
+      );
       break;
     default:
       console.error(`unknown command: ${args.command}`);
