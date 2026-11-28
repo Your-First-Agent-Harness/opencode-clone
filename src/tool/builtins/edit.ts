@@ -5,7 +5,7 @@
  */
 
 import fs from "node:fs/promises";
-import { resolveWithin } from "../paths";
+import { resolveSecureWithin } from "../paths";
 import { atomicWrite } from "../../util/fs";
 import type { ToolDefinition } from "../types";
 
@@ -33,7 +33,12 @@ export const editTool: ToolDefinition = {
     const filePath = String(input.filePath);
     const oldString = String(input.oldString);
     const newString = String(input.newString);
-    const target = resolveWithin(ctx.cwd, filePath);
+    let target: string;
+    try {
+      target = await resolveSecureWithin(ctx.cwd, filePath);
+    } catch (error) {
+      return { ok: false, output: "", error: error instanceof Error ? error.message : String(error) };
+    }
 
     if (oldString === newString) {
       return { ok: false, output: "", error: "oldString and newString are identical; nothing to change" };

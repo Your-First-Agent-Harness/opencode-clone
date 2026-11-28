@@ -96,10 +96,15 @@ export class PermissionPolicy {
 
     const filePath = request.input.filePath;
     if (typeof filePath !== "string") return false;
-    const absoluteTarget = resolveWithin(ctx.cwd, filePath);
-    const absolutePattern = path.isAbsolute(pattern)
-      ? pattern
-      : resolveWithin(ctx.cwd, pattern);
-    return globMatch(absolutePattern, absoluteTarget);
+    try {
+      const absoluteTarget = resolveWithin(ctx.cwd, filePath);
+      const absolutePattern = path.isAbsolute(pattern)
+        ? pattern
+        : resolveWithin(ctx.cwd, pattern);
+      return globMatch(absolutePattern, absoluteTarget);
+    } catch {
+      // 越界路径不能命中 allow/deny glob;实际工具层会给出明确安全错误。
+      return false;
+    }
   }
 }
