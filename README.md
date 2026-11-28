@@ -6,16 +6,58 @@
 
 单 OpenAI 兼容 provider(chat completions + SSE)、bash/read/edit 三工具、JSON 文件会话、ask/allow/deny 权限、CLI 交互、MCP stdio 客户端。
 
-## 快速开始(Day 1 骨架)
+## 快速开始
 
 ```bash
 bun install
 bun test
 bunx tsc --noEmit
 bun run src/index.ts hello
+bun run src/index.ts config
 ```
 
-需要真实模型时复制根目录 `.env.example` 为 `.env` 填入 `HARNESS_*` 变量;默认测试全部离线 mock。
+需要真实模型时复制根目录 `.env.example` 为 `.env` 填入 `HARNESS_BASE_URL`、`HARNESS_API_KEY`、`HARNESS_MODEL`;默认测试全部离线 mock。
+
+## CLI
+
+```bash
+bun run src/index.ts chat "say pong"
+bun run src/index.ts run --yes "inspect the repository"
+bun run src/index.ts run --debug --profile cloud "run a task"
+bun run src/index.ts new --debug
+bun run src/index.ts resume <session-id>
+bun run src/index.ts sessions
+```
+
+`--debug` 将脱敏后的 provider 事件写入 `.harness-ts/traces/`;`--profile <id>` 从配置的 `profiles` 目录选择 provider。工具默认需要权限确认，CI 可用 `run --yes`。
+
+项目配置示例(`harness-ts.json`):
+
+```json
+{
+  "provider": { "baseUrl": "http://localhost:11434/v1", "model": "local-model" },
+  "profiles": {
+    "active": "cloud",
+    "profiles": {
+      "cloud": {
+        "baseUrl": "https://api.example/v1",
+        "apiKey": "sk-...",
+        "model": "fast",
+        "capabilities": ["tools"]
+      }
+    }
+  }
+}
+```
+
+## 开发验收
+
+```bash
+bun test
+bunx tsc --noEmit
+```
+
+架构决策见 [ADR](docs/ADR.md),每日交付见 [30 天路线图](roadmap/roadmap-30d.md)。
 
 ## 导航
 
