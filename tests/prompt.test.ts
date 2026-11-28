@@ -118,6 +118,7 @@ describe("SessionApp system prompt integration", () => {
       agent: { maxSteps: 3 },
       toolOutput: { maxChars: 1000 },
       compaction: { enabled: false, maxMessages: 99, keepRecent: 4 },
+      retry: { maxRetries: 0, baseDelayMs: 1, maxDelayMs: 1 },
       permission: { rules: [] },
     };
     const app = new SessionApp({

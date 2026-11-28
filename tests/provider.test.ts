@@ -98,8 +98,14 @@ describe("streamChat errors", () => {
   test("wraps non-2xx responses in ProviderError with status", async () => {
     globalThis.fetch = (async () =>
       new Response(JSON.stringify({ error: "rate limited" }), { status: 429 })) as unknown as typeof fetch;
-    await expect(Array.fromAsync(streamChat(provider, messages))).rejects.toBeInstanceOf(ProviderError);
-    await expect(Array.fromAsync(streamChat(provider, messages))).rejects.toMatchObject({ status: 429 });
+    // 显式关闭重试:本测试只验证错误包装,退避路径在 retry.test.ts 覆盖
+    const noRetry = { retry: { maxRetries: 0, baseDelayMs: 1, maxDelayMs: 1 } };
+    await expect(Array.fromAsync(streamChat(provider, messages, noRetry))).rejects.toBeInstanceOf(
+      ProviderError,
+    );
+    await expect(Array.fromAsync(streamChat(provider, messages, noRetry))).rejects.toMatchObject({
+      status: 429,
+    });
   });
 
   test("omits authorization header when no api key", async () => {

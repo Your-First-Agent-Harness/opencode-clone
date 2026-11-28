@@ -17,6 +17,7 @@ import { compactMessages, shouldCompact } from "../session/compaction";
 import type { PermissionPolicy } from "../permission";
 import type { ChatChunk, WireChatMessage } from "../provider";
 import { streamChat } from "../provider";
+import type { RetryConfig } from "../provider/retry";
 import type { ToolContext, ToolRegistry, ToolResult } from "../tool";
 
 export type ChatFn = typeof streamChat;
@@ -70,6 +71,8 @@ export interface RunAgentOptions {
   initialMessages?: WireChatMessage[];
   /** 压缩配置;省略或 enabled:false 时不压缩 */
   compaction?: CompactionConfig;
+  /** provider 瞬时故障退避策略;省略走 provider 内置默认 */
+  retry?: RetryConfig;
 }
 
 function isAbortError(error: unknown): boolean {
@@ -151,7 +154,11 @@ export async function runAgentLoop(options: RunAgentOptions): Promise<AgentRunRe
     let turn: { text: string; toolCalls: RawToolCall[] };
     try {
       turn = await consumeTurn(
-        chat(provider, messages, { tools: registry.definitions(), signal }),
+        chat(provider, messages, {
+          tools: registry.definitions(),
+          signal,
+          ...(options.retry ? { retry: options.retry } : {}),
+        }),
         onEvent,
       );
     } catch (error) {

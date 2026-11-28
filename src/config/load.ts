@@ -13,6 +13,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { DEFAULT_RETRY } from "../provider/retry";
 import type { ConfigFile, HarnessConfig, RedactedConfig } from "./types";
 
 export interface LoadOptions {
@@ -30,6 +31,7 @@ export const DEFAULT_CONFIG: HarnessConfig = {
   agent: { maxSteps: 25 },
   toolOutput: { maxChars: 20_000 },
   compaction: { enabled: true, maxMessages: 24, keepRecent: 8 },
+  retry: { ...DEFAULT_RETRY },
   permission: { rules: [] },
 };
 
@@ -122,6 +124,7 @@ export function redactConfig(config: HarnessConfig): RedactedConfig {
     },
     agent: config.agent,
     toolOutput: config.toolOutput,
+    retry: config.retry,
     permission: { ruleCount: config.permission.rules.length },
   };
 }

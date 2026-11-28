@@ -54,6 +54,7 @@ function config(): HarnessConfig {
     agent: { maxSteps: 8 },
     toolOutput: { maxChars: 20_000 },
     compaction: { enabled: false, maxMessages: 999, keepRecent: 8 },
+    retry: { maxRetries: 0, baseDelayMs: 1, maxDelayMs: 1 },
     permission: { rules: [] },
   };
 }
