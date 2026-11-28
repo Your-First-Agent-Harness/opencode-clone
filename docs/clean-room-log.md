@@ -13,3 +13,4 @@
 | B6 | 2026-11-28 | 未读上游实现;按 edit 行为契约 | src/tool/builtins/edit.ts | 否 | 否 | 唯一匹配+原子写自行设计 |
 | B7 | 2026-11-28 | 未读上游实现;依据 OpenAI function-calling 线协议与笔记 01 契约 | src/agent/loop.ts、provider 线协议扩展 | 否 | 否 | 循环引擎独立设计 |
 | B8 | 2026-11-28 | 未读上游实现;按笔记 01 契约扩展 | src/agent/loop.ts 事件与取消、src/cli/render.ts | 否 | 否 | 事件模型与取消语义自行设计 |
+| B9 | 2026-11-28 | 仅上游 permission 目录名与公开行为(D0 树) | src/permission/、loop 切面 | 否 | 否 | glob 双语义与裁决引擎自行设计 |

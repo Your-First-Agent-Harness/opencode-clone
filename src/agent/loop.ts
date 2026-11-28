@@ -13,6 +13,7 @@
  */
 
 import type { ProviderConfig } from "../config";
+import type { PermissionPolicy } from "../permission";
 import type { ChatChunk, WireChatMessage } from "../provider";
 import { streamChat } from "../provider";
 import type { ToolContext, ToolRegistry, ToolResult } from "../tool";
@@ -60,12 +61,34 @@ export interface RunAgentOptions {
   maxSteps: number;
   signal?: AbortSignal;
   onEvent?: (event: AgentEvent) => void;
+  /** 权限切面;省略时保持全放行(D8 行为),注入后每个工具执行前裁决 */
+  policy?: PermissionPolicy;
   /** 测试注入的聊天下发;生产默认用裸 fetch 的 streamChat */
   chat?: ChatFn;
 }
 
 function isAbortError(error: unknown): boolean {
   return error instanceof Error && error.name === "AbortError";
+}
+
+/** 权限切面:deny 不触达工具实现,直接回灌结构化拒绝;无 policy 时全放行 */
+async function executeGuarded(
+  policy: PermissionPolicy | undefined,
+  registry: ToolRegistry,
+  name: string,
+  input: unknown,
+  ctx: ToolContext,
+): Promise<ToolResult> {
+  if (policy) {
+    const verdict = await policy.decide(
+      { tool: name, input: input as Record<string, unknown> },
+      { cwd: ctx.cwd },
+    );
+    if (verdict === "deny") {
+      return { ok: false, output: "", error: `permission denied by policy: ${name}` };
+    }
+  }
+  return registry.execute(name, input, ctx);
 }
 
 /** 消费一次模型回合的流,累积文本与工具调用最终快照(parser 的 delta 已是累积值) */
@@ -101,6 +124,7 @@ export async function runAgentLoop(options: RunAgentOptions): Promise<AgentRunRe
     maxSteps,
     signal,
     onEvent,
+    policy,
     chat = streamChat,
   } = options;
 
@@ -174,7 +198,7 @@ export async function runAgentLoop(options: RunAgentOptions): Promise<AgentRunRe
         continue;
       }
 
-      const result = await registry.execute(call.name, input, toolCtx);
+      const result = await executeGuarded(policy, registry, call.name, input, toolCtx);
       executed.push({ ...call, result });
       onEvent?.({ type: "tool-end", toolCallId: call.id, name: call.name, result });
       const content = result.ok

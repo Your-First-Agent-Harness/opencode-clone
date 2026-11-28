@@ -1,0 +1,2 @@
+
+network error: Unable to connect. Is the computer able to access the url?; check HARNESS_BASE_URL and that the endpoint is reachable
